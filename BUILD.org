@@ -79,7 +79,8 @@ Run commands from the zgent checkout:
   =--no-tests=error=. No tests are implemented or registered in the current
   scaffold, so this is not an available passing correctness suite.
 - =run= launches an existing executable without building. =dev= builds once
-  and launches it in the foreground; it is not a watcher.
+  and launches it in the foreground. Both use Forge's explicit CMake run metadata.
+  Rebuild the selected profile once if the existing build predates this metadata.
 - =clean= removes only =build/Release= or =build/Debug= for the selected
   profile, including its sibling native outputs. It preserves the other
   profile, installations, logs, source, and shared caches.

@@ -13,6 +13,17 @@ This record does not declare runtime acceptance or deployment.
 
 * Release History
 
+** v0.2.1 - 2026-11-14T02:57:45Z
+:PROPERTIES:
+:CUSTOM_ID: v0.2.1
+:END:
+
+*** Changes
+- Register the zgent executable through Forge's CMake run metadata and use the shared foreground runner.
+
+*** Validation
+- Release build and metadata passed. All four explicit Forge CMake consumer checks passed with the migration applied.
+
 ** v0.2.0 - 2026-10-30T02:16:26Z
 :PROPERTIES:
 :CUSTOM_ID: v0.2.0

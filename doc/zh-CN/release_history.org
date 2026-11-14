@@ -11,6 +11,17 @@
 
 * 发布历史
 
+** v0.2.1 - 2026-11-14T02:57:45Z
+:PROPERTIES:
+:CUSTOM_ID: v0.2.1
+:END:
+
+*** 变更
+- 通过 Forge 的 CMake 运行元数据注册 zgent 可执行文件，使用共享前台运行器。
+
+*** 验证
+- Release 构建和元数据检查通过。应用迁移后，Forge 的四项显式 CMake 消费者检查均通过。
+
 ** v0.2.0 - 2026-10-30T02:16:26Z
 :PROPERTIES:
 :CUSTOM_ID: v0.2.0
