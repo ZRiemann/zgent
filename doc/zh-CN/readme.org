@@ -29,6 +29,7 @@ zeta_agent 主要由 Agent 开发维护，用户审查需要投入较多时间�
 
 - [[file:release_history.org][发布历史]] | [[file:../../release_history.org][English Version]]：版本变更与验证限制。
 - [[file:../../BUILD.org][构建与运行参考]]：依赖准备、配置、命令、路径和限制。
+- [[file:technology_selection.org][设计选型]]：客户端与服务端架构、通信栈和验证范围。
 - [[file:development.org][开发指南]]：协作方式、源码阅读、职责归属和验证规则。
 - [[file:../../AGENTS.md][Agent 指导]]：ZetaX 约定及本项目的工作约束。
 - [[file:../server.json][开发配置]]。

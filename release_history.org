@@ -13,6 +13,21 @@ This record does not declare runtime acceptance or deployment.
 
 * Release History
 
+** v0.2.2 - 2026-12-01T01:16:07Z
+:PROPERTIES:
+:CUSTOM_ID: v0.2.2
+:END:
+
+*** Changes
+- Document the selected client and server stack, with Dioxus clients, HTTPS
+  and SSE, Boost.Beast ingress, and libcurl multi for provider access.
+- Record the proposed run and stream contract, integration ownership, and
+  end-to-end validation criteria. Link the guide from the documentation index.
+
+*** Validation
+- Checked local documentation links and whitespace. This release delivers
+  documentation only. No builds, tests, or runtime checks were run.
+
 ** v0.2.1 - 2026-11-14T02:57:45Z
 :PROPERTIES:
 :CUSTOM_ID: v0.2.1

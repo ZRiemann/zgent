@@ -34,6 +34,7 @@ artifact is not a statement of feature completeness or current verification.
 
 - [[file:../../release_history.org][Release history]] | [[file:../zh-CN/release_history.org][中文发布历史]]: version changes and verification limits.
 - [[file:../../BUILD.org][Build and runtime reference]]: dependency setup, profiles, commands, paths, and limits.
+- [[file:technology_selection.org][Technology selection]]: client-server architecture, communication stack, and validation scope.
 - [[file:development.org][Development guide]]: collaboration, source reading, ownership, and verification.
 - [[file:../../AGENTS.md][Agent guidance]]: ZetaX rules and project-specific working constraints.
 - [[file:../server.json][Development configuration]].

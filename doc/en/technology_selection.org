@@ -1,0 +1,136 @@
+#+STARTUP: indent
+#+TITLE: zgent Technology Selection
+
+* Client-server architecture
+
+[[file:readme.org][Documentation]] | [[file:../zh-CN/technology_selection.org][中文版]]
+
+This page records the agreed direction for remote thin clients and outbound
+AI provider access. The repository currently has a C++ server scaffold. See
+the [[file:readme.org::*Current implementation][current implementation]] for delivery status.
+
+** Selected stack
+
+| Boundary | Selection |
+|----------+-----------|
+| Client UI | Rust and Dioxus. Deliver Web first and verify one desktop target early. Native mobile can use the same interface when needed. |
+| Public API | HTTPS, JSON commands and queries, and Server-Sent Events (SSE) for streamed updates. |
+| Dioxus Web | Browser Fetch and EventSource through =web-sys=. Serve static Web assets and the API from the same origin. |
+| Dioxus desktop and native mobile | Tokio and Hyper. Use =hyper-util= for the pooled client and =http-body-util= for incremental response reads. Use the Forge-managed Rustls stack for TLS. Evaluate =hyper-rustls= as the connector. |
+| zgent ingress | Boost.Beast is the first choice for the C++ HTTP/1.1 service and SSE writes, subject to runtime integration checks. A reverse proxy terminates public TLS. |
+| AI provider egress | Forge-managed libcurl multi for HTTPS and incremental SSE reads, with connection reuse, proxy support, and HTTP/2 when negotiated. |
+
+Dioxus Web runs Rust as WASM and uses browser networking. On native targets,
+Rust runs locally and a system WebView renders the UI. Share API types,
+task state updates, event deduplication, and UI components. Keep browser and
+native connection handling behind platform-specific adapters. Static Web
+assets and the C++ service provide the initial deployment.
+
+Hyper is part of the stack listed by Tokio. The native application keeps one
+long-lived Hyper client and reuses its pool for commands, queries, and SSE.
+Rustls supplies certificate and hostname verification. Its Hyper connector
+is maintained by the Rustls project. The native adapter owns SSE parsing,
+reconnect, cursor tracking, and cancellation of local subscriptions.
+For the Web, use same-origin session cookies with CSRF checks for state-changing
+requests. If the browser must send a custom Authorization header on the event
+request, use Fetch with incremental response reading.
+
+** Server transport details
+
+Use *Boost.Beast for ingress and libcurl multi for provider egress*. The
+reverse proxy terminates public TLS and forwards API requests to zgent over
+HTTP/1.1. Beast parses bounded requests and sends zgent SSE events as chunked
+responses, with one asynchronous write in flight per stream. Ingress owns
+the listener, HTTP sessions, per-subscriber output limits, and write deadlines.
+HTTP/1.1 supports incremental delivery on this hop and serves both browser and
+native clients through the same public API.
+
+The outbound adapter uses Forge's =CURL::libcurl= for connection pooling,
+asynchronous DNS, proxy support, certificate and hostname verification, and
+HTTP/2 multiplexing when negotiated. Its write callback can split SSE events
+and UTF-8 characters across calls. Decode SSE incrementally, then map vendor
+events to zgent events before publishing them to subscribers. Bound the
+receive path and include libcurl's internal buffers in the budget if pausing
+a multiplexed HTTP/2 transfer.
+
+Using Beast in both directions would share Boost.Asio and HTTP parsing and
+serialization primitives. zgent would still need to maintain a provider client
+pool, proxy and TLS integration, and stale connection recovery. The selected
+combination keeps that work in libcurl and leaves zgent with a server session
+implementation and an outbound event-loop adapter. NNG remains useful for
+controlled native IPC or messaging. Using it as the primary client protocol
+would require a browser-facing gateway or a matching browser implementation
+of the NNG protocol.
+
+** Task and stream contract
+
+The server owns the task, its authorization and final result, and provider
+credentials. Provider adapters map vendor events to zgent events. The proposed
+initial API has four operations.
+
+- =POST /api/v1/runs= submits a run.
+- =GET /api/v1/runs/{id}= reads its snapshot.
+- =GET /api/v1/runs/{id}/events= subscribes to its events.
+- =POST /api/v1/runs/{id}/cancel= requests cancellation.
+
+The task and subscription have separate lifecycles.
+
+- Retrying a submission with the same idempotency key returns the existing
+  run ID within its retention window. Scope the key to the authenticated
+  caller and reject reuse with a different request.
+- A disconnected subscription leaves the run active. Explicit cancellation
+  asks the server to cancel the run and propagate the request to the provider.
+  The run records one terminal outcome even when completion races cancellation.
+- Use increasing event IDs per run and bounded replay. EventSource can send
+  =Last-Event-ID= on automatic reconnect. After a reload or when the replay
+  window expires, fetch a snapshot with its event position and resume from
+  there. Keep the snapshot position and replay consistent so that events between
+  the snapshot and the new subscription are delivered. Close the subscription
+  after the terminal state and recover the result through the snapshot if needed.
+- Bound each subscriber's queue. Close a subscription that exceeds its budget
+  so the client can recover without blocking provider reads. Coalesce small
+  text updates before refreshing the UI.
+
+Use a single instance and bounded in-memory history for the first validation.
+Client reconnection applies while the server holds the run. Recovery after
+server restart needs its own persistence and provider recovery contract.
+
+** Ownership and validation
+
+zgent owns the API, task semantics, and Dioxus application. Forge owns shared
+dependency versions and Rust workspace tooling. Its Rust catalog already
+includes Tokio, Rustls, =tokio-rustls=, and =web-sys=. Approve the Hyper stack
+and selected TLS connector through Forge before adding direct dependencies.
+Use zsa for reverse proxy and deployment configuration. Consider moving
+reusable transport and runtime adapters to zpp once the boundary is proven.
+
+The current entry point uses =z::server=. Forge's HPX I/O pool uses standalone
+Asio. If zgent adopts HPX, drive Beast's separate Boost.Asio context on
+isolated HPX-owned resources. Drive libcurl multi on the HPX I/O pool with
+=curl_multi_socket_action= on socket readiness and timer expiry. Serialize
+updates to each =CURLM= on its owning I/O context, including
+removing an easy handle to cancel a transfer. Keep I/O callbacks bounded and
+hand application work to HPX tasks. During shutdown, stop accepting requests,
+drain or cancel active work, and release sessions, socket watches, and timers
+before HPX finalizes.
+
+Forge recorded a Linux Release probe for libcurl with HPX that passed
+certificate-verified HTTPS SSE and cancellation with one and two HPX workers.
+The zgent Beast integration and concurrent shutdown remain to be validated,
+along with actual HTTP/2 transfers and deployment proxies.
+
+The first end-to-end check is a phone browser starting a streaming run through
+the reverse proxy, reconnecting after a network switch, and a desktop client
+reading the same run. Verify that the first event arrives before the upstream
+response ends, replay produces no gaps or duplicated output, a slow subscriber
+uses bounded memory, and cancellation produces one terminal outcome. Check
+native certificate validation and subscription cleanup on window close.
+Verify proxy buffering, idle timeouts and heartbeats on the SSE route.
+
+** References
+
+- [[https://dioxuslabs.com/learn/0.7/guides/platforms/][Dioxus platform support]] and [[https://tokio.rs/#stack][Tokio stack]].
+- [[https://hyper.rs/guides/1/client/basic/][Hyper client guide]], [[https://hyper.rs/guides/1/client/connectors/][Hyper HTTPS connectors]], and [[https://html.spec.whatwg.org/multipage/server-sent-events.html][HTML SSE standard]].
+- [[https://www.boost.org/doc/libs/latest/libs/beast/doc/html/beast/using_http/chunked_encoding.html][Beast chunked encoding]], [[https://curl.se/libcurl/c/libcurl-multi.html][libcurl multi]], and [[https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_buffering][NGINX proxy buffering]].
+- [[https://www.boost.org/doc/libs/latest/libs/beast/doc/html/beast/using_http.html][Beast HTTP capabilities]], [[https://curl.se/libcurl/c/curl_multi_socket_action.html][libcurl socket and timer integration]], [[https://curl.se/libcurl/c/CURLOPT_WRITEFUNCTION.html][incremental reads]], and [[https://curl.se/libcurl/c/curl_easy_pause.html][pause and buffering behavior]].
+- See =doc/project_progress.org= in zeta_forge under “libcurl delivery and HPX integration” for the Linux Release probe.
