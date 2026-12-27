@@ -36,7 +36,7 @@ verification limits.
 
 ** Quick start
 
-Prepare the matching Forge dependency environment and installed zpp package
+Prepare zeta_forge v2.0.0 dependencies and install zpp v2.0.0
 as described in [[file:BUILD.org::*Prerequisites][Build prerequisites]], then run from the zgent checkout:
 
 #+begin_src sh

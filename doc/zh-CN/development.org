@@ -31,6 +31,9 @@ Agent 默认围绕用户已有代码和明确方向，完善辅助代码、文�
 
 ** ZetaX 职责与复用
 
+[[file:../../BUILD.org][构建基线]]采用 zeta_forge v2.0.0 和 zpp v2.0.0。应用、Forge 依赖和
+已安装的 zpp 必须使用同一构建配置。
+
 zgent 完整遵守 ZetaX 项目约定与约束：
 
 - =zeta_forge= 负责共享构建工具、第三方依赖管理及已安装的依赖配置。

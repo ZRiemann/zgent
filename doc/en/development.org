@@ -37,6 +37,9 @@ are reference material until the user chooses an applicable direction.
 
 ** ZetaX ownership and reuse
 
+The [[file:../../BUILD.org][build baseline]] pairs zeta_forge v2.0.0 with zpp v2.0.0. Use the
+same profile for the application and both installed dependencies.
+
 zgent follows all ZetaX conventions and constraints:
 
 - =zeta_forge= owns shared build tooling, third-party dependency management,

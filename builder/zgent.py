@@ -38,33 +38,12 @@ class ZgentBuilder(CMakeProjectBuilder):
         return self.repo_config.source_dir("ZETA_GENT_SRC_DIR")
 
     @property
-    def cmake_util_dir(self) -> Path:
-        return self.repo_config.forge_root / "cmake_util"
-
-    @property
-    def zeta_deps_cmake_dir(self) -> Path:
-        return (
-            self.repo_config.install_prefix / "lib" / "cmake" / "zeta_deps" / self.args.build_type
-        )
-
-    @property
     def missing_source_hint(self) -> str:
         return "Set ZETA_GENT_SRC_DIR to a local checkout or run from the zgent checkout with ./zbuild.py"
 
     def validate(self) -> None:
         super().validate()
-        if not (self.cmake_util_dir / "common.cmake").is_file():
-            raise RuntimeError(
-                f"zeta_forge cmake_util not found: {self.cmake_util_dir}\n"
-                "Ensure $ZETAX_ROOT/zeta_forge/cmake_util exists before building zgent."
-            )
-        if not self.zeta_deps_cmake_dir.is_dir():
-            raise RuntimeError(
-                f"ZetaX dependency package configs not found: {self.zeta_deps_cmake_dir}\n"
-                "Install the shared dependency environment first with: "
-                "$ZETAX_ROOT/zeta_forge/zbuild.py install deps --profile "
-                f"{self.args.build_type.lower()}"
-            )
+        self.validate_workspace("zpp")
 
     def configure_dependencies(self) -> list[Path]:
         return [
@@ -77,23 +56,8 @@ class ZgentBuilder(CMakeProjectBuilder):
         raise RuntimeError("zgent does not use Conan")
 
     def configure_command(self) -> list[object]:
-        cmake_prefix_paths = [str(self.zeta_deps_cmake_dir), str(self.repo_config.install_prefix)]
         return [
-            "cmake",
-            "-S",
-            self.source_dir,
-            "-B",
-            self.build_dir,
-            "-G",
-            "Ninja",
-            "-Wno-dev",
-            f"-DCMAKE_BUILD_TYPE={self.args.build_type}",
-            "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
-            f"-DCMAKE_PREFIX_PATH={';'.join(cmake_prefix_paths)}",
-            f"-DCMAKE_INSTALL_PREFIX={self.repo_config.install_prefix}",
-            f"-DCMAKE_CXX_STANDARD={self.repo_config.cxx_standard}",
-            f"-DZETA_CMAKE_UTIL_DIR={self.cmake_util_dir}",
-            f"-DZETA_DEPS_CMAKE_DIR={self.zeta_deps_cmake_dir}",
+            *self.workspace_arguments(),
             f"-DZGENT_BUILD_TESTS={cmake_bool(self.typed_args.build_tests)}",
         ]
 

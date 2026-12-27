@@ -11,6 +11,14 @@
 
 * 发布历史
 
+** v0.3.0 - 2026-12-27T16:03:01Z
+:PROPERTIES:
+:CUSTOM_ID: v0.3.0
+:END:
+
+- 使用 zeta_forge v2.0.0 的工作区检查和 CMake 参数。请在同一安装根下按配置安装 Forge 依赖和 zpp v2.0.0。
+- Debug 和 Release 均拒绝 zpp 1.6.0。使用 zpp 2.0.0 时，两种配置的核心库编译通过。项目尚未注册单元测试，未启动服务器。
+
 ** v0.2.2 - 2026-12-01T01:16:07Z
 :PROPERTIES:
 :CUSTOM_ID: v0.2.2

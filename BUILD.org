@@ -23,7 +23,7 @@ adds the sibling =zeta_forge/common= directory to the analysis path. If
 extra paths for that workspace as well. This setting only affects editor
 analysis; =zbuild.py= locates Forge at runtime using =ZETAX_ROOT=.
 
-Prepare the shared dependency packages and install the zpp core package
+Use zeta_forge v2.0.0 and zpp v2.0.0. Install Forge deps and the zpp core package
 for the intended profile before configuring zgent:
 
 #+begin_src sh
@@ -41,10 +41,11 @@ For Debug, replace =release= with =debug= in each command. These setup
 operations build/install dependencies; they are separate from a documentation
 check. Reinstall zpp and rebuild affected consumers after relevant zpp changes.
 
-zgent uses =find_package(zpp CONFIG REQUIRED)= and links =zpp::zpp=. It
+zgent uses =forge_find_package(zpp 2.0.0)= and links =zpp::zpp=. It
 consumes Forge's installed dependency package configuration rather than
 maintaining a separate Conan graph. The installation prefix comes from
-=ZETA_INSTALL_PREFIX=, defaulting to =~/.local=.
+=<root>/Release= or =<root>/Debug=. Set =ZETA_INSTALL_ROOT= to change the
+default root =~/.local/zetax= and install Forge deps and zpp for that profile.
 
 * Unified entry and command semantics
 
@@ -158,8 +159,7 @@ isolate mutually untrusted processes under that user.
 
 The supported project entry is =./zbuild.py=. For manual CMake use, provide
 =CMAKE_BUILD_TYPE=, =ZETA_CMAKE_UTIL_DIR= pointing at Forge's =cmake_util/=,
-=ZETA_DEPS_CMAKE_DIR= pointing at
-=<install-prefix>/lib/cmake/zeta_deps/<BuildType>=, and =CMAKE_PREFIX_PATH=
-containing the installed zpp prefix and dependency configuration directory.
+=CMAKE_INSTALL_PREFIX= pointing at the matching profile prefix P, and
+=CMAKE_PREFIX_PATH= set to =P/lib/cmake/zeta_deps;P=.
 Use the same C++ standard as the shared repository configuration. Manual
 configuration does not prepare dependencies or install zpp.

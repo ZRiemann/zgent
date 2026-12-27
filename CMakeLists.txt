@@ -35,28 +35,8 @@ endif()
 
 include("${ZETA_CMAKE_UTIL_DIR}/common.cmake")
 
-set(ZETA_DEPS_CMAKE_DIR "" CACHE PATH "Path to installed zeta_forge deps CMake package files")
-if(NOT ZETA_DEPS_CMAKE_DIR)
-    set(_zgent_install_prefix "$ENV{ZETA_INSTALL_PREFIX}")
-    if(NOT _zgent_install_prefix)
-        set(_zgent_install_prefix "$ENV{HOME}/.local")
-    endif()
-    set(_zgent_deps_candidate "${_zgent_install_prefix}/lib/cmake/zeta_deps/${CMAKE_BUILD_TYPE}")
-    if(EXISTS "${_zgent_deps_candidate}")
-        set(ZETA_DEPS_CMAKE_DIR "${_zgent_deps_candidate}" CACHE PATH
-            "Path to installed zeta_forge deps CMake package files" FORCE)
-    endif()
-endif()
-if(NOT ZETA_DEPS_CMAKE_DIR OR NOT EXISTS "${ZETA_DEPS_CMAKE_DIR}")
-    message(FATAL_ERROR
-        "zeta_forge deps package configs not found. Install the shared dependency environment first with: "
-        "$ENV{ZETAX_ROOT}/zeta_forge/zbuild.py install deps --profile release (or debug), then build zgent with ./zbuild.py. "
-        "For direct CMake usage, pass -DZETA_DEPS_CMAKE_DIR=/path/to/lib/cmake/zeta_deps/<BUILD_TYPE>."
-    )
-endif()
-
-list(PREPEND CMAKE_PREFIX_PATH "${ZETA_DEPS_CMAKE_DIR}")
-find_package(zpp CONFIG REQUIRED)
+include("${CMAKE_INSTALL_PREFIX}/lib/cmake/zeta_deps/ForgePackages.cmake")
+forge_find_package(zpp 2.0.0)
 
 if(ZGENT_BUILD_TESTS)
     enable_testing()

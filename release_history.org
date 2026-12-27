@@ -13,6 +13,14 @@ This record does not declare runtime acceptance or deployment.
 
 * Release History
 
+** v0.3.0 - 2026-12-27T16:03:01Z
+:PROPERTIES:
+:CUSTOM_ID: v0.3.0
+:END:
+
+- Use zeta_forge v2.0.0 workspace checks and CMake arguments. Install Forge dependencies and zpp v2.0.0 under the same root for each profile.
+- Debug and Release rejected zpp 1.6.0. The core library built in both profiles. No unit tests are registered. The server was not launched.
+
 ** v0.2.2 - 2026-12-01T01:16:07Z
 :PROPERTIES:
 :CUSTOM_ID: v0.2.2
