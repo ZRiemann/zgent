@@ -1,7 +1,7 @@
 #+STARTUP: indent
 #+TITLE: zgent Release History
 
-[[file:readme.org][Project home]] | [[file:doc/zh-CN/release_history.org][中文版]]
+[[file:README.md][Project home]]
 
 Finalized version headings use =vX.Y.Z - YYYY-MM-DDTHH:mm:ssZ=, with the UTC
 committer time of the commit that introduces the version in root =VERSION=.
@@ -12,6 +12,15 @@ The =v0.2.0= entry records the initial committed application scaffold.
 This record does not declare runtime acceptance or deployment.
 
 * Release History
+
+** v0.4.0 - 2026-12-28T06:30:23Z
+:PROPERTIES:
+:CUSTOM_ID: v0.4.0
+:END:
+
+- Move the development and technology guides into doc/.
+- Align repository guidance and build references with the English document set.
+- Staged whitespace checked. No builds or runtime tests ran for this release commit.
 
 ** v0.3.0 - 2026-12-27T16:03:01Z
 :PROPERTIES:

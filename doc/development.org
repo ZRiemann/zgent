@@ -3,7 +3,7 @@
 
 * Development guide
 
-[[file:readme.org][Documentation]] | [[file:../zh-CN/development.org][中文版]]
+[[file:readme.org][Documentation]]
 
 ** Collaboration
 
@@ -25,19 +25,19 @@ are reference material until the user chooses an applicable direction.
 
 ** Source reading path
 
-1. Read [[file:../../readme.org][Project home]] and [[file:../../AGENTS.md][Agent guidance]] for intent and constraints.
-2. Read [[file:../../src/zgent/main.cpp][main.cpp]]: constructs =z::app::server= and drives its lifecycle.
-3. Read [[file:../../src/zgent/app.h][app.h]] and [[file:../../src/zgent/app.cpp][app.cpp]]: application-owned class and behavior.
+1. Read [[file:../README.md][Project home]] and [[file:../AGENTS.md][Agent guidance]] for intent and constraints.
+2. Read [[file:../src/zgent/main.cpp][main.cpp]]: constructs =z::app::server= and drives its lifecycle.
+3. Read [[file:../src/zgent/app.h][app.h]] and [[file:../src/zgent/app.cpp][app.cpp]]: application-owned class and behavior.
 4. Inspect =include/zpp/core/server.h= and =src/zpp/core/server.cpp= in the
    zpp checkout for the server lifecycle.
    zgent consumes an installed zpp package; source observations do not prove
    that an existing binary uses the same version.
-5. Read [[file:../server.json][server.json]], [[file:../../src/zgent/CMakeLists.txt][native targets]], and
-   [[file:../../builder/zgent.py][project builder]] alongside [[file:../../BUILD.org][BUILD.org]] for configuration and build behavior.
+5. Read the local development configuration (=doc/server.json=), [[file:../src/zgent/CMakeLists.txt][native targets]], and
+   [[file:../builder/zgent.py][project builder]] alongside [[file:../BUILD.org][BUILD.org]] for configuration and build behavior.
 
 ** ZetaX ownership and reuse
 
-The [[file:../../BUILD.org][build baseline]] pairs zeta_forge v2.0.0 with zpp v2.0.0. Use the
+The [[file:../BUILD.org][build baseline]] pairs zeta_forge v2.0.0 with zpp v2.0.0. Use the
 same profile for the application and both installed dependencies.
 
 zgent follows all ZetaX conventions and constraints:
@@ -61,8 +61,8 @@ an explicit request.
 ** Documentation and verification
 
 Use Org files, =#+begin_src= / =#+end_src= blocks, inline =code=, and relative
-=file:= links. English is primary; update the matching Chinese pages together.
-Keep command details in the shared [[file:../../BUILD.org][BUILD.org]]. Document implemented behavior
+=file:= links. Maintain one English document per topic.
+Keep command details in the shared [[file:../BUILD.org][BUILD.org]]. Document implemented behavior
 separately from proposals and distinguish source inspection from runtime evidence.
 
 Start with checks appropriate to the change. For documentation, inspect all

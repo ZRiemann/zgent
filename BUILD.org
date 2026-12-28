@@ -3,9 +3,9 @@
 
 * Build and runtime reference
 
-[[file:readme.org][Project home]] | [[file:doc/en/readme.org][English documentation]] | [[file:doc/zh-CN/readme.org][中文文档]]
+[[file:README.md][Project home]] | [[file:doc/readme.org][English documentation]]
 
-This is the shared command reference for both documentation languages.
+This is the build and runtime command reference.
 Commands below describe available operations; they are not a record of
 builds, installation, tests, or runtime checks performed during documentation work.
 
@@ -123,7 +123,7 @@ package or the existing zgent executable. The launcher supports Ctrl-C
 for a process that is still running; this does not establish a persistent
 loop in the current scaffold.
 
-[[file:doc/server.json][Development configuration]] enables asynchronous console and rotating-file
+The local =doc/server.json= development configuration enables asynchronous console and rotating-file
 logging. The file is =${ZETAX_ROOT}/logs/zgent/zgent.log=; =run= and =dev=
 create its parent directory before launch. Current settings include a 32 MiB
 file-size limit, =rotats= set to 3, a queue size of 8192, and a two-second
@@ -142,11 +142,11 @@ scripts/zgent_vault_server.sh
 
 The encrypted vault is =~/.local/share/zeta/zgent/vault.bin= and its socket
 is =${XDG_RUNTIME_DIR:-/tmp/zeta-vault-UID}/zeta/zgent.sock=. From another
-terminal under the same user, manage secrets with:
+terminal under the same user, set =SECRET_ID= to the intended identifier before updating it.
 
 #+begin_src sh
 scripts/zgent_vault_ctl.sh list
-scripts/zgent_vault_ctl.sh put-utf8 <secret_id>
+scripts/zgent_vault_ctl.sh put-utf8 "$SECRET_ID"
 #+end_src
 
 =put-utf8= reads the value with terminal echo disabled. Select secret IDs for

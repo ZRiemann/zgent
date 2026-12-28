@@ -55,9 +55,8 @@ available in the current context; reread after changes or context loss.
   of responsibility does not introduce approval for every routine step.
 - Preserve small, understandable changes and clearly distinguish implemented
   behavior, design proposals, source observations, and runtime verification.
-- Use Org for project documentation, English as primary, and synchronized
-  Simplified Chinese pages. Keep build/runtime command details in `BUILD.org`.
+- Maintain one English Org document per topic. Keep build and runtime commands
+  in `BUILD.org`.
 
-See [English development guide](doc/en/development.org) and
-[中文开发指南](doc/zh-CN/development.org) for the source reading path,
+See the [development guide](doc/development.org) for the source reading path,
 repository ownership, and verification rules.

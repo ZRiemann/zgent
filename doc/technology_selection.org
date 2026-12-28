@@ -3,7 +3,7 @@
 
 * Client-server architecture
 
-[[file:readme.org][Documentation]] | [[file:../zh-CN/technology_selection.org][中文版]]
+[[file:readme.org][Documentation]]
 
 This page records the agreed direction for remote thin clients and outbound
 AI provider access. The repository currently has a C++ server scaffold. See
